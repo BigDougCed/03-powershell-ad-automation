@@ -43,7 +43,7 @@ if ($missing) { throw "CSV is missing column(s): $($missing -join ', ')" }
 $departments = Get-ADOrganizationalUnit -SearchBase "OU=Users,$rootDN" -SearchScope OneLevel -Filter * |
                Select-Object -ExpandProperty Name
 $invalid = for ($i = 0; $i -lt $rows.Count; $i++) {
-    $problems = Test-NLNewHireRow -Row $rows[$i] -AllowedDepartments $departments
+    $problems = @(Test-NLNewHireRow -Row $rows[$i] -AllowedDepartments $departments)
     foreach ($p in $problems) { [pscustomobject]@{ Line = $i + 2; Name = "$($rows[$i].FirstName) $($rows[$i].LastName)"; Problem = $p } }
 }
 if ($invalid) {

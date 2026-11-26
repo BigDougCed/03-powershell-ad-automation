@@ -119,19 +119,19 @@ Describe 'Test-NLNewHireRow' {
     }
     It 'flags an unknown department (INC-1005)' {
         $row = [pscustomobject]@{ FirstName = 'Leyla'; LastName = 'Yilmaz'; Department = 'Vertrieb'; StartDate = '2026-11-09' }
-        $result = Test-NLNewHireRow -Row $row -AllowedDepartments $departments
+        $result = @(Test-NLNewHireRow -Row $row -AllowedDepartments $departments)
         $result | Should -HaveCount 1
         $result[0] | Should -Match 'Unknown department'
     }
     It 'flags empty fields and a wrong date format' {
         $row = [pscustomobject]@{ FirstName = ''; LastName = 'Test'; Department = 'IT'; StartDate = '09.11.2026' }
-        $result = Test-NLNewHireRow -Row $row -AllowedDepartments $departments
+        $result = @(Test-NLNewHireRow -Row $row -AllowedDepartments $departments)
         $result -join ' | ' | Should -Match 'FirstName is empty'
         $result -join ' | ' | Should -Match 'yyyy-MM-dd'
     }
     It 'flags a missing column' {
         $row = [pscustomobject]@{ FirstName = 'Max'; LastName = 'Muster'; Department = 'IT' }
-        Test-NLNewHireRow -Row $row -AllowedDepartments $departments | Should -Contain 'StartDate is empty'
+        @(Test-NLNewHireRow -Row $row -AllowedDepartments $departments) | Should -Contain 'StartDate is empty'
     }
 }
 

@@ -182,7 +182,8 @@ function Test-NLNewHireRow {
             $problems.Add("StartDate '$($Row.StartDate)' is not in format yyyy-MM-dd")
         }
     }
-    return , $problems.ToArray()
+    # Emits one string per problem (nothing when valid). Callers: $p = @(Test-NLNewHireRow ...)
+    return $problems.ToArray()
 }
 
 function ConvertTo-NLHtmlReport {

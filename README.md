@@ -3,7 +3,7 @@
 <p align="center"><a href="https://github.com/BigDougCed/03-powershell-ad-automation/actions/workflows/ci.yml"><img src="https://github.com/BigDougCed/03-powershell-ad-automation/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <img src="https://img.shields.io/badge/PowerShell-5391FE?style=flat-square&logo=powershell&logoColor=white" alt="PowerShell"> <img src="https://img.shields.io/badge/Active_Directory-0A4D8C?style=flat-square&logo=microsoft&logoColor=white" alt="Active Directory"> <img src="https://img.shields.io/badge/Pester-5391FE?style=flat-square" alt="Pester"></p>
 
 > [!NOTE]
-> **Kurzfassung (DE):** PowerShell-Skripte für typische Service-Desk- und Admin-Aufgaben im Active Directory: der komplette Mitarbeiter-Lebenszyklus (**Eintritt, Abteilungswechsel, Austritt**) inkl. Prüfung der HR-Daten vor dem Anlegen, **Passwort-Reset/Entsperren**, eine **Client-Diagnose** für den 1st-Level-Support (Netzwerk, DNS, Zeitabweichung, Speicherplatz, GPO) als Bericht fürs Ticket, **Hardware-Inventar** per CIM, Bereinigung **veralteter Computerkonten**, eine **Berechtigungsprüfung** der Dateifreigaben (DSGVO) und ein **Service-Desk-Menü**, das alles bündelt. Mit Protokollierung, `-WhatIf`-Vorschau und 36 automatisierten Tests (Pester, GitHub Actions).
+> **Kurzfassung (DE):** PowerShell-Skripte für typische Service-Desk- und Admin-Aufgaben im Active Directory: der komplette Mitarbeiter-Lebenszyklus (**Eintritt, Abteilungswechsel, Austritt**) inkl. Prüfung der HR-Daten vor dem Anlegen, **Passwort-Reset/Entsperren**, eine **Client-Diagnose** für den 1st-Level-Support (Netzwerk, DNS, Zeitabweichung, Speicherplatz, GPO) als Bericht fürs Ticket, **Hardware-Inventar** per CIM, Bereinigung **veralteter Computerkonten**, eine **Berechtigungsprüfung** der Dateifreigaben (DSGVO) und ein **Service-Desk-Menü**, das alles bündelt. Mit Protokollierung, `-WhatIf`-Vorschau und 33 automatisierten Tests (Pester, GitHub Actions).
 
 Runs against the lab domain from [01](https://github.com/BigDougCed/01-homelab-build) and the OU/group structure from [02](https://github.com/BigDougCed/02-active-directory-gpo).
 
@@ -110,7 +110,7 @@ Sample input: [`data/new-hires.csv`](data/new-hires.csv) contains 10 fictional e
 - **Nothing is deleted:** leavers are disabled and moved; deletion is a separate, reviewed step
 - **Validate first, change second:** onboarding checks the whole CSV before creating a single account
 - **Least privilege for the service desk:** diagnostics run as the user, reports are read-only, only lifecycle scripts change AD
-- **Tested:** the shared module has 36 Pester unit tests; GitHub Actions parses every script, runs PSScriptAnalyzer and the tests on each push
+- **Tested:** the shared module has 33 Pester unit tests; GitHub Actions parses every script, runs PSScriptAnalyzer and the tests on each push
 
 ## Lab evidence
 - [ ] Onboarding run with `-WhatIf` and for real → `screenshots/onboarding.png`
