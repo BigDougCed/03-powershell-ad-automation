@@ -1,12 +1,13 @@
-# 03 – PowerShell AD Automation
+<p align="center"><img src="assets/banner.svg" alt="PowerShell AD Automation" width="100%"></p>
 
-![CI](https://github.com/BigDougCed/03-powershell-ad-automation/actions/workflows/ci.yml/badge.svg)
+<p align="center"><a href="https://github.com/BigDougCed/03-powershell-ad-automation/actions/workflows/ci.yml"><img src="https://github.com/BigDougCed/03-powershell-ad-automation/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <img src="https://img.shields.io/badge/PowerShell-5391FE?style=flat-square&logo=powershell&logoColor=white" alt="PowerShell"> <img src="https://img.shields.io/badge/Active_Directory-0A4D8C?style=flat-square&logo=microsoft&logoColor=white" alt="Active Directory"> <img src="https://img.shields.io/badge/Pester-5391FE?style=flat-square" alt="Pester"></p>
 
-> 🇩🇪 **Kurzfassung:** PowerShell-Skripte für typische Service-Desk- und Admin-Aufgaben im Active Directory: **Onboarding** neuer Mitarbeitender aus einer HR-CSV-Datei (inkl. Umlaut-Umwandlung ä→ae), **Offboarding** nach Austrittscheckliste, **Passwort-Reset/Entsperren** für den 1st-Level-Support und ein wöchentlicher **AD-Bericht** (inaktive, gesperrte und riskante Konten). Mit Protokollierung, `-WhatIf`-Vorschau und automatisierten Tests (Pester, GitHub Actions).
+> [!NOTE]
+> **Kurzfassung (DE):** PowerShell-Skripte für typische Service-Desk- und Admin-Aufgaben im Active Directory: **Onboarding** neuer Mitarbeitender aus einer HR-CSV-Datei (inkl. Umlaut-Umwandlung ä→ae), **Offboarding** nach Austrittscheckliste, **Passwort-Reset/Entsperren** für den 1st-Level-Support und ein wöchentlicher **AD-Bericht** (inaktive, gesperrte und riskante Konten). Mit Protokollierung, `-WhatIf`-Vorschau und automatisierten Tests (Pester, GitHub Actions).
 
 Runs against the lab domain from [01](https://github.com/BigDougCed/01-homelab-build) and the OU/group structure from [02](https://github.com/BigDougCed/02-active-directory-gpo).
 
-## 🧩 Scripts
+## Scripts
 
 | Script | Ticket type | What it does |
 |---|---|---|
@@ -16,7 +17,7 @@ Runs against the lab domain from [01](https://github.com/BigDougCed/01-homelab-b
 | [`Get-ADAccountReport.ps1`](scripts/Get-ADAccountReport.ps1) | Weekly hygiene | HTML + CSV report: inactive (90 d), locked, expiring passwords, "never expires", never logged on, leavers ready for cleanup |
 | [`src/NordLichtTools.psm1`](src/NordLichtTools.psm1) | Shared module | Username builder (ä→ae, ß→ss, é→e, Turkish ı→i), secure password generator, audit logging |
 
-## 🚀 Usage
+## Usage
 ```powershell
 # On DC01 (or a machine with RSAT), as an account with rights on OU=NordLicht
 cd C:\Lab\03-powershell-ad-automation\scripts
@@ -37,7 +38,7 @@ cd C:\Lab\03-powershell-ad-automation\scripts
 
 Sample input: [`data/new-hires.csv`](data/new-hires.csv) contains 10 fictional employees, including names with umlauts, accents and a Turkish ı to test the username logic.
 
-## 🛡️ Design principles
+## Design principles
 - **Safe by default:** every change supports `-WhatIf` / `-Confirm`; offboarding has `ConfirmImpact = High`
 - **Idempotent:** a duplicate name gets `anna.schmidt2` instead of an error
 - **No secrets in code:** passwords are generated at runtime with a cryptographic RNG; the hand-over CSV is written to `output/`, which is git-ignored
@@ -45,20 +46,21 @@ Sample input: [`data/new-hires.csv`](data/new-hires.csv) contains 10 fictional e
 - **Nothing is deleted:** leavers are disabled and moved; deletion is a separate, reviewed step
 - **Tested:** the shared module has Pester unit tests; GitHub Actions parses every script, runs PSScriptAnalyzer and the tests on each push
 
-## ✅ Proof
+## Lab evidence
 - [ ] Onboarding run with `-WhatIf` and for real → `screenshots/onboarding.png`
 - [ ] ADUC: new users in their department OUs → `screenshots/users-created.png`
 - [ ] Offboarded user in `OU=Disabled` with description → `screenshots/offboarding.png`
 - [ ] HTML report in the browser → `screenshots/report.png`
 - [ ] Log file excerpt → `screenshots/log.png`
 
-## 🔜 Ideas for next steps
+## Ideas for next steps
 - Read new hires directly from a SharePoint list / HR system export
 - Send the weekly report by e-mail via Microsoft Graph
 - Extend onboarding to M365 licensing (see [project 04](https://github.com/BigDougCed/04-m365-entra-id))
 
-## 🧰 Skills shown
+## Skills shown
 PowerShell (advanced functions, modules, `SupportsShouldProcess`, pipeline input, error handling) · ActiveDirectory module · Pester · PSScriptAnalyzer · GitHub Actions CI · identity lifecycle (joiner/mover/leaver)
 
 ---
-← [02 AD & GPO](https://github.com/BigDougCed/02-active-directory-gpo) · [Portfolio](https://github.com/BigDougCed) · [04 M365 & Entra ID](https://github.com/BigDougCed/04-m365-entra-id) →
+
+<p align="center"><sub><a href="https://github.com/BigDougCed/02-active-directory-gpo">02 AD &amp; GPO</a> &nbsp;·&nbsp; <a href="https://github.com/BigDougCed">Portfolio</a> &nbsp;·&nbsp; <a href="https://github.com/BigDougCed/04-m365-entra-id">04 M365 &amp; Entra ID</a></sub></p>
