@@ -1,0 +1,11 @@
+FirstName,LastName,Department,Title,Manager,StartDate
+Katrin,Hoffmann,Management,Geschäftsführerin,,2026-01-02
+Thomas,Becker,IT,IT-Administrator,katrin.hoffmann,2026-01-02
+Anna,Schmidt,Sales,Vertriebsleiterin,katrin.hoffmann,2026-01-05
+Jürgen,Müller,Sales,Account Manager,anna.schmidt,2026-01-05
+Leyla,Yılmaz,Sales,Vertriebsassistentin,anna.schmidt,2026-01-12
+Sabine,Weiß,Accounting,Buchhalterin,katrin.hoffmann,2026-01-05
+Kwame,Mensah,Accounting,Controller,sabine.weiss,2026-02-01
+Marek,Nowak,Warehouse,Lagerleiter,katrin.hoffmann,2026-01-05
+Sophie,Krüger,Warehouse,Fachkraft für Lagerlogistik,marek.nowak,2026-02-01
+René,Lefèvre,Warehouse,Fachkraft für Lagerlogistik,marek.nowak,2026-02-15
