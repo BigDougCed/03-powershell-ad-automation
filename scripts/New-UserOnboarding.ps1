@@ -39,6 +39,18 @@ $rows = Import-Csv -Path $CsvPath -Encoding UTF8
 $missing = $requiredColumns | Where-Object { $_ -notin $rows[0].PSObject.Properties.Name }
 if ($missing) { throw "CSV is missing column(s): $($missing -join ', ')" }
 
+# Pre-flight: validate EVERY row before creating anything (lesson from ticket INC-1005)
+$departments = Get-ADOrganizationalUnit -SearchBase "OU=Users,$rootDN" -SearchScope OneLevel -Filter * |
+               Select-Object -ExpandProperty Name
+$invalid = for ($i = 0; $i -lt $rows.Count; $i++) {
+    $problems = Test-NLNewHireRow -Row $rows[$i] -AllowedDepartments $departments
+    foreach ($p in $problems) { [pscustomobject]@{ Line = $i + 2; Name = "$($rows[$i].FirstName) $($rows[$i].LastName)"; Problem = $p } }
+}
+if ($invalid) {
+    $invalid | Format-Table -AutoSize | Out-String | Write-Host -ForegroundColor Red
+    throw "CSV validation failed: $(@($invalid).Count) problem(s). Nothing was created. Fix the file and run again."
+}
+
 Write-NLLog "Onboarding started: $($rows.Count) row(s) from $CsvPath, ticket $TicketNumber"
 $handover = [System.Collections.Generic.List[object]]::new()
 

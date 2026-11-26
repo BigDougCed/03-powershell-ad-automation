@@ -121,4 +121,126 @@ function Write-NLLog {
     Write-Host $line -ForegroundColor $color
 }
 
-Export-ModuleMember -Function ConvertTo-NLUsername, New-NLRandomPassword, ConvertTo-NLSecureString, Write-NLLog
+function Get-NLHealthStatus {
+    <#
+    .SYNOPSIS
+        Classifies a measured value as OK / WARN / CRIT against two thresholds.
+    .DESCRIPTION
+        By default a LOWER value is worse (e.g. free disk %). Use -HigherIsWorse for values
+        where more is bad (e.g. time skew in seconds, days since last reboot).
+    .EXAMPLE
+        Get-NLHealthStatus -Value 8 -Warning 15 -Critical 5                     # WARN (8 % free)
+        Get-NLHealthStatus -Value 420 -Warning 60 -Critical 300 -HigherIsWorse  # CRIT (7 min skew)
+    #>
+    [CmdletBinding()]
+    [OutputType([string])]
+    param(
+        [Parameter(Mandatory)][double]$Value,
+        [Parameter(Mandatory)][double]$Warning,
+        [Parameter(Mandatory)][double]$Critical,
+        [switch]$HigherIsWorse
+    )
+    if ($HigherIsWorse) {
+        if ($Critical -lt $Warning) { throw 'With -HigherIsWorse, Critical must be >= Warning.' }
+        if ($Value -ge $Critical) { return 'CRIT' }
+        if ($Value -ge $Warning)  { return 'WARN' }
+        return 'OK'
+    }
+    if ($Critical -gt $Warning) { throw 'Critical must be <= Warning (lower value is worse).' }
+    if ($Value -le $Critical) { return 'CRIT' }
+    if ($Value -le $Warning)  { return 'WARN' }
+    return 'OK'
+}
+
+function Test-NLNewHireRow {
+    <#
+    .SYNOPSIS
+        Validates one HR new-hire row BEFORE anything is created. Returns a list of problems (empty = valid).
+    .DESCRIPTION
+        Lesson from ticket INC-1005: a typo in the department ("Vertrieb" instead of "Sales")
+        silently skipped the group membership. All rows are now checked first.
+    #>
+    [CmdletBinding()]
+    [OutputType([string[]])]
+    param(
+        [Parameter(Mandatory)][psobject]$Row,
+        [Parameter(Mandatory)][string[]]$AllowedDepartments
+    )
+    $problems = [System.Collections.Generic.List[string]]::new()
+    foreach ($field in 'FirstName', 'LastName', 'Department', 'StartDate') {
+        if (-not ($Row.PSObject.Properties.Name -contains $field) -or [string]::IsNullOrWhiteSpace($Row.$field)) {
+            $problems.Add("$field is empty")
+        }
+    }
+    if ($Row.Department -and $AllowedDepartments -notcontains $Row.Department) {
+        $problems.Add("Unknown department '$($Row.Department)' (allowed: $($AllowedDepartments -join ', '))")
+    }
+    if ($Row.StartDate) {
+        $date = [datetime]::MinValue
+        if (-not [datetime]::TryParseExact($Row.StartDate, 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture,
+                [Globalization.DateTimeStyles]::None, [ref]$date)) {
+            $problems.Add("StartDate '$($Row.StartDate)' is not in format yyyy-MM-dd")
+        }
+    }
+    return , $problems.ToArray()
+}
+
+function ConvertTo-NLHtmlReport {
+    <#
+    .SYNOPSIS
+        Builds a self-contained HTML report (company styling) from one or more tables.
+    .DESCRIPTION
+        -Sections is an ordered dictionary: section title -> objects. Cells containing exactly
+        OK / WARN / CRIT are coloured, so every report in this repo looks the same.
+    .EXAMPLE
+        ConvertTo-NLHtmlReport -Title 'Inventory' -Sections ([ordered]@{ 'Devices' = $rows }) | Set-Content report.html
+    #>
+    [CmdletBinding()]
+    [OutputType([string])]
+    param(
+        [Parameter(Mandatory)][string]$Title,
+        [Parameter(Mandatory)][System.Collections.IDictionary]$Sections,
+        [string]$Subtitle = ('Generated {0:yyyy-MM-dd HH:mm} on {1}' -f (Get-Date), [Environment]::MachineName)
+    )
+    $enc = { param($t) [System.Net.WebUtility]::HtmlEncode([string]$t) }
+    $css = @'
+<style>
+ body { font-family: "Segoe UI", Arial, sans-serif; margin: 0; color: #1f2937; background: #f5f7fa; }
+ header { background: linear-gradient(135deg, #0B1F3A, #123B6D); color: #fff; padding: 24px 32px; }
+ header h1 { margin: 0 0 4px 0; font-size: 24px; } header p { margin: 0; color: #C9D7EA; font-size: 13px; }
+ main { padding: 24px 32px; } h2 { color: #0B1F3A; font-size: 18px; border-left: 4px solid #5FB3FF; padding-left: 8px; }
+ table { border-collapse: collapse; width: 100%; background: #fff; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+ th, td { padding: 7px 10px; text-align: left; font-size: 13px; border-bottom: 1px solid #e5e7eb; }
+ th { background: #123B6D; color: #fff; font-weight: 600; } tr:nth-child(even) td { background: #f8fafc; }
+ td.OK { color: #1b5e20; font-weight: 600; } td.WARN { color: #b45309; font-weight: 600; } td.CRIT { color: #b42318; font-weight: 700; }
+ .empty { color: #6b7280; font-style: italic; }
+</style>
+'@
+    $sb = [System.Text.StringBuilder]::new()
+    [void]$sb.Append("<!DOCTYPE html><html><head><meta charset=`"utf-8`"><title>$(& $enc $Title)</title>$css</head><body>")
+    [void]$sb.Append("<header><h1>$(& $enc $Title)</h1><p>$(& $enc $Subtitle)</p></header><main>")
+    foreach ($key in $Sections.Keys) {
+        $rows = @($Sections[$key])
+        [void]$sb.Append("<h2>$(& $enc $key)</h2>")
+        if ($rows.Count -eq 0 -or $null -eq $rows[0]) { [void]$sb.Append('<p class="empty">No entries.</p>'); continue }
+        $columns = $rows[0].PSObject.Properties.Name
+        [void]$sb.Append('<table><tr>')
+        foreach ($c in $columns) { [void]$sb.Append("<th>$(& $enc $c)</th>") }
+        [void]$sb.Append('</tr>')
+        foreach ($r in $rows) {
+            [void]$sb.Append('<tr>')
+            foreach ($c in $columns) {
+                $v = [string]$r.$c
+                $cls = if ($v -in 'OK', 'WARN', 'CRIT') { " class=`"$v`"" } else { '' }
+                [void]$sb.Append("<td$cls>$(& $enc $v)</td>")
+            }
+            [void]$sb.Append('</tr>')
+        }
+        [void]$sb.Append('</table>')
+    }
+    [void]$sb.Append('</main></body></html>')
+    return $sb.ToString()
+}
+
+Export-ModuleMember -Function ConvertTo-NLUsername, New-NLRandomPassword, ConvertTo-NLSecureString, Write-NLLog,
+                              Get-NLHealthStatus, Test-NLNewHireRow, ConvertTo-NLHtmlReport
