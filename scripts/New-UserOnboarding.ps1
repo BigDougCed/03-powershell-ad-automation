@@ -6,7 +6,7 @@
 .DESCRIPTION
     For every row:
       - builds a unique logon name (firstname.lastname, umlauts transliterated)
-      - creates the user in OU=<Department>,OU=Users,OU=NordLicht with title, department, manager
+      - creates the user in OU=<Department>,OU=Users,OU=Northwind with title, department, manager
       - sets a random initial password + "change password at next logon"
       - adds the user to GG_<Department> (AGDLP: all share access follows from that)
     Writes an audit log and a hand-over CSV with the initial passwords.
@@ -28,10 +28,10 @@ param(
 
 $ErrorActionPreference = 'Stop'
 Import-Module ActiveDirectory
-Import-Module (Join-Path (Split-Path $PSScriptRoot -Parent) 'src\NordLichtTools.psm1') -Force
+Import-Module (Join-Path (Split-Path $PSScriptRoot -Parent) 'src\NorthwindTools.psm1') -Force
 
 $domain  = Get-ADDomain
-$rootDN  = "OU=NordLicht,$($domain.DistinguishedName)"
+$rootDN  = "OU=Northwind,$($domain.DistinguishedName)"
 $upnSuffix = $domain.DNSRoot
 $requiredColumns = 'FirstName', 'LastName', 'Department', 'Title', 'Manager', 'StartDate'
 
@@ -83,7 +83,7 @@ foreach ($row in $rows) {
             EmailAddress          = "$sam@$upnSuffix"
             Title                 = $row.Title
             Department            = $row.Department
-            Company               = 'NordLicht Handel GmbH'
+            Company               = 'Northwind Handel GmbH'
             Description           = "Start $($row.StartDate) - $TicketNumber"
             Path                  = $ouPath
             AccountPassword       = (ConvertTo-NLSecureString $password)

@@ -1,5 +1,5 @@
 BeforeAll {
-    Import-Module (Join-Path $PSScriptRoot '..' 'src' 'NordLichtTools.psm1') -Force
+    Import-Module (Join-Path $PSScriptRoot '..' 'src' 'NorthwindTools.psm1') -Force
 }
 
 Describe 'ConvertTo-NLUsername' {
@@ -138,7 +138,7 @@ Describe 'Test-NLNewHireRow' {
 Describe 'ConvertTo-NLHtmlReport' {
     BeforeAll {
         $rows = @(
-            [pscustomobject]@{ Device = 'CL01'; DiskFree = 'OK' }
+            [pscustomobject]@{ Device = 'NW-WS-001'; DiskFree = 'OK' }
             [pscustomobject]@{ Device = '<script>'; DiskFree = 'CRIT' }
         )
         $html = ConvertTo-NLHtmlReport -Title 'Test & Report' -Sections ([ordered]@{ 'Devices' = $rows; 'Empty' = @() })

@@ -4,7 +4,7 @@
     Offboards a leaver: disable, scramble password, remove groups, move to Disabled OU.
 
 .DESCRIPTION
-    Follows the NordLicht leaver checklist:
+    Follows the Northwind leaver checklist:
       1. Export current group memberships (so access can be restored if HR made a mistake)
       2. Disable the account and reset the password to a random value
       3. Remove all group memberships except the primary group (Domain Users)
@@ -25,8 +25,8 @@ param(
 begin {
     $ErrorActionPreference = 'Stop'
     Import-Module ActiveDirectory
-    Import-Module (Join-Path (Split-Path $PSScriptRoot -Parent) 'src\NordLichtTools.psm1') -Force
-    $disabledOU = "OU=Disabled,OU=NordLicht,$((Get-ADDomain).DistinguishedName)"
+    Import-Module (Join-Path (Split-Path $PSScriptRoot -Parent) 'src\NorthwindTools.psm1') -Force
+    $disabledOU = "OU=Disabled,OU=Northwind,$((Get-ADDomain).DistinguishedName)"
     if (-not (Test-Path $OutputDirectory)) { New-Item $OutputDirectory -ItemType Directory | Out-Null }
 }
 

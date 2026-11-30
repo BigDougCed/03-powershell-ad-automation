@@ -4,7 +4,7 @@
     Hardware/software inventory of all domain computers via CIM (WinRM), as HTML + CSV.
 
 .DESCRIPTION
-    For every enabled computer in OU=NordLicht (or -ComputerName):
+    For every enabled computer in OU=Northwind (or -ComputerName):
       model, serial number (for warranty/asset list), CPU, RAM, OS + build, last boot,
       free space on C:, BitLocker status of C:, logged-on user.
     Offline computers are listed too, with their last logon date from AD.
@@ -12,7 +12,7 @@
 
 .EXAMPLE
     .\Get-ComputerInventory.ps1 -Open
-    .\Get-ComputerInventory.ps1 -ComputerName CL01, CL02
+    .\Get-ComputerInventory.ps1 -ComputerName NW-WS-001, NW-WS-002
 #>
 [CmdletBinding()]
 param(
@@ -24,9 +24,9 @@ param(
 
 $ErrorActionPreference = 'Stop'
 Import-Module ActiveDirectory
-Import-Module (Join-Path (Split-Path $PSScriptRoot -Parent) 'src\NordLichtTools.psm1') -Force
+Import-Module (Join-Path (Split-Path $PSScriptRoot -Parent) 'src\NorthwindTools.psm1') -Force
 
-$searchBase = "OU=NordLicht,$((Get-ADDomain).DistinguishedName)"
+$searchBase = "OU=Northwind,$((Get-ADDomain).DistinguishedName)"
 $adComputers = if ($ComputerName) {
     $ComputerName | ForEach-Object { Get-ADComputer $_ -Properties LastLogonDate, OperatingSystem }
 } else {
@@ -89,7 +89,7 @@ $summary = [pscustomobject]@{
     Online       = @($inventory | Where-Object Online -eq 'Yes').Count
     NeedAction   = $attention.Count
 }
-ConvertTo-NLHtmlReport -Title 'NordLicht computer inventory' `
+ConvertTo-NLHtmlReport -Title 'Northwind computer inventory' `
     -Sections ([ordered]@{ 'Summary' = $summary; 'Needs attention' = $attention; 'All computers' = $inventory }) |
     Set-Content $htmlFile -Encoding UTF8
 

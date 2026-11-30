@@ -9,7 +9,7 @@
       1. backs up the current group memberships (CSV)
       2. removes the OLD department group GG_<OldDept> (and optionally all other GG_ groups)
       3. adds the NEW department group GG_<NewDept>
-      4. moves the account to OU=<NewDept>,OU=Users,OU=NordLicht
+      4. moves the account to OU=<NewDept>,OU=Users,OU=Northwind
       5. updates department, title and manager and documents the ticket in the description
     Supports -WhatIf / -Confirm.
 
@@ -31,9 +31,9 @@ param(
 
 $ErrorActionPreference = 'Stop'
 Import-Module ActiveDirectory
-Import-Module (Join-Path (Split-Path $PSScriptRoot -Parent) 'src\NordLichtTools.psm1') -Force
+Import-Module (Join-Path (Split-Path $PSScriptRoot -Parent) 'src\NorthwindTools.psm1') -Force
 
-$rootDN = "OU=NordLicht,$((Get-ADDomain).DistinguishedName)"
+$rootDN = "OU=Northwind,$((Get-ADDomain).DistinguishedName)"
 $user = Get-ADUser -Identity $SamAccountName -Properties Department, Title, Manager, MemberOf, Description
 $oldDepartment = $user.Department
 

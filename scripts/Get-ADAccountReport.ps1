@@ -29,7 +29,7 @@ $ErrorActionPreference = 'Stop'
 Import-Module ActiveDirectory
 
 $domain = Get-ADDomain
-$searchBase = "OU=NordLicht,$($domain.DistinguishedName)"
+$searchBase = "OU=Northwind,$($domain.DistinguishedName)"
 $disabledOU = "OU=Disabled,$searchBase"
 $now = Get-Date
 
@@ -85,7 +85,7 @@ $css = @'
  th { background: #0b4f8a; color: #fff; } tr:nth-child(even) { background: #f3f6fa; }
 </style>
 '@
-$body  = "<h1>NordLicht AD account report</h1><p>Generated $($now.ToString('yyyy-MM-dd HH:mm')) on $env:COMPUTERNAME - $($users.Count) accounts checked.</p>"
+$body  = "<h1>Northwind AD account report</h1><p>Generated $($now.ToString('yyyy-MM-dd HH:mm')) on $env:COMPUTERNAME - $($users.Count) accounts checked.</p>"
 $body += '<h2>Summary</h2>' + ($summary | ConvertTo-Html -Fragment)
 $body += '<h2>Findings</h2>' + ($findings | ConvertTo-Html -Fragment)
 ConvertTo-Html -Head $css -Body $body -Title 'AD account report' | Set-Content $html -Encoding UTF8

@@ -27,11 +27,11 @@ param(
 
 $ErrorActionPreference = 'Stop'
 Import-Module ActiveDirectory
-Import-Module (Join-Path (Split-Path $PSScriptRoot -Parent) 'src\NordLichtTools.psm1') -Force
+Import-Module (Join-Path (Split-Path $PSScriptRoot -Parent) 'src\NorthwindTools.psm1') -Force
 
 if ($Disable -and -not $TicketNumber) { throw '-Disable needs a -TicketNumber (change documentation).' }
 
-$rootDN     = "OU=NordLicht,$((Get-ADDomain).DistinguishedName)"
+$rootDN     = "OU=Northwind,$((Get-ADDomain).DistinguishedName)"
 $disabledOU = "OU=Disabled,$rootDN"
 $cutoff     = (Get-Date).AddDays(-$InactiveDays)
 

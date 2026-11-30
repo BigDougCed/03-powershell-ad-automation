@@ -24,7 +24,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 Import-Module ActiveDirectory
-Import-Module (Join-Path (Split-Path $PSScriptRoot -Parent) 'src\NordLichtTools.psm1') -Force
+Import-Module (Join-Path (Split-Path $PSScriptRoot -Parent) 'src\NorthwindTools.psm1') -Force
 
 $user = Get-ADUser -Identity $SamAccountName -Properties Enabled, LockedOut, LastBadPasswordAttempt, BadLogonCount,
                                                        PasswordLastSet, PasswordExpired, LastLogonDate, Department

@@ -14,20 +14,20 @@
 
 .EXAMPLE
     .\Invoke-ClientDiagnostics.ps1 -TicketNumber INC-1004
-    .\Invoke-ClientDiagnostics.ps1 -DomainController dc01.corp.nordlicht.internal -Open
+    .\Invoke-ClientDiagnostics.ps1 -DomainController nw-dc01.corp.northwind.internal -Open
 #>
 [CmdletBinding()]
 param(
     [string]$TicketNumber = 'n/a',
-    [string]$DomainName = 'corp.nordlicht.internal',
-    [string]$DomainController = 'dc01.corp.nordlicht.internal',
+    [string]$DomainName = 'corp.northwind.internal',
+    [string]$DomainController = 'nw-dc01.corp.northwind.internal',
     [string]$ExpectedDnsServer = '10.10.10.10',
     [string]$OutputPath = (Join-Path $env:TEMP ('diag-{0}-{1:yyyyMMdd-HHmm}.html' -f $env:COMPUTERNAME, (Get-Date))),
     [switch]$Open
 )
 
 $ErrorActionPreference = 'Continue'
-Import-Module (Join-Path (Split-Path $PSScriptRoot -Parent) 'src\NordLichtTools.psm1') -Force
+Import-Module (Join-Path (Split-Path $PSScriptRoot -Parent) 'src\NorthwindTools.psm1') -Force
 
 $results = [System.Collections.Generic.List[object]]::new()
 function Add-Check([string]$Area, [string]$Check, [string]$Status, [string]$Detail, [string]$Hint = '') {

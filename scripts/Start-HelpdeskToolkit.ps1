@@ -42,7 +42,7 @@ $menu = [ordered]@{
 while ($true) {
     Clear-Host
     Write-Host '=============================================' -ForegroundColor DarkCyan
-    Write-Host '   NordLicht IT - Service Desk Toolkit' -ForegroundColor White
+    Write-Host '   Northwind IT - Service Desk Toolkit' -ForegroundColor White
     Write-Host "   $env:USERDOMAIN\$env:USERNAME on $env:COMPUTERNAME" -ForegroundColor DarkGray
     Write-Host '=============================================' -ForegroundColor DarkCyan
     $menu.GetEnumerator() | ForEach-Object { Write-Host ("  [{0}] {1}" -f $_.Key, $_.Value) }

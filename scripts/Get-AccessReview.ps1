@@ -22,7 +22,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 Import-Module ActiveDirectory
-Import-Module (Join-Path (Split-Path $PSScriptRoot -Parent) 'src\NordLichtTools.psm1') -Force
+Import-Module (Join-Path (Split-Path $PSScriptRoot -Parent) 'src\NorthwindTools.psm1') -Force
 
 $dlGroups = Get-ADGroup -Filter "Name -like '$GroupFilter'" | Sort-Object Name
 if (-not $dlGroups) { throw "No groups match '$GroupFilter'. Run project 02 first." }
@@ -74,7 +74,7 @@ $csv = Join-Path $OutputDirectory "access-review-$stamp.csv"
 $html = Join-Path $OutputDirectory "access-review-$stamp.html"
 $rows | Export-Csv $csv -NoTypeInformation -Encoding UTF8 -Delimiter ';'
 ConvertTo-NLHtmlReport -Title 'File share access review' `
-    -Subtitle ('NordLicht Handel GmbH - generated {0:yyyy-MM-dd} - please confirm or request changes within 14 days' -f (Get-Date)) `
+    -Subtitle ('Northwind Handel GmbH - generated {0:yyyy-MM-dd} - please confirm or request changes within 14 days' -f (Get-Date)) `
     -Sections ([ordered]@{ 'Per share' = $perShare; 'Findings' = $findings; 'All access' = $rows }) |
     Set-Content $html -Encoding UTF8
 

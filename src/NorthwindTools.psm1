@@ -1,5 +1,5 @@
 <#
-    NordLichtTools - helper functions shared by the onboarding / offboarding / help desk scripts.
+    NorthwindTools - helper functions shared by the onboarding / offboarding / help desk scripts.
     Pure functions only (no AD calls), so they can be unit-tested with Pester on any OS.
 #>
 

@@ -50,7 +50,7 @@ flowchart LR
 | [`Invoke-StaleComputerCleanup.ps1`](scripts/Invoke-StaleComputerCleanup.ps1) | Quarterly | Report of computers inactive > 90 days; with `-Disable` + ticket: disable, note, move to `OU=Disabled`. Servers are never touched, nothing is deleted |
 | [`Get-AccessReview.ps1`](scripts/Get-AccessReview.ps1) | Half-yearly (GDPR) | Resolves every `DL_FS_*` group down to the person: who has Read/Modify on which share and **via which group**. Flags disabled accounts still in groups and users added directly (bypassing AGDLP) |
 
-### Shared module: [`src/NordLichtTools.psm1`](src/NordLichtTools.psm1)
+### Shared module: [`src/NorthwindTools.psm1`](src/NorthwindTools.psm1)
 | Function | Purpose |
 |---|---|
 | `ConvertTo-NLUsername` | `firstname.lastname`, handles ä→ae, ß→ss, é→e, Turkish ı→i, max. 20 characters |
@@ -62,7 +62,7 @@ flowchart LR
 
 ## Usage
 ```powershell
-# On DC01 (or a machine with RSAT), as an account with rights on OU=NordLicht
+# On NW-DC01 (or a machine with RSAT), as an account with rights on OU=Northwind
 cd C:\Lab\03-powershell-ad-automation\scripts
 
 # Easiest: the menu
@@ -85,14 +85,14 @@ Sample input: [`data/new-hires.csv`](data/new-hires.csv) contains 10 fictional e
 
 ### Example: client diagnostics output
 ```text
-=== Client diagnostics: CL02 / kwame.mensah / INC-1004 ===
+=== Client diagnostics: NW-WS-002 / kwame.mensah / INC-1004 ===
 [OK  ] Network  Adapter                      Ethernet (1 Gbps)
 [OK  ] Network  IP address                   10.10.10.134 / gateway 10.10.10.1
 [CRIT] Network  DNS servers                  8.8.8.8, 8.8.4.4
        -> Expected 10.10.10.10. Manually set public DNS? (ticket INC-1004)
 [CRIT] Domain   DC lookup (SRV)              Domain controller not found in DNS
        -> DNS server wrong or DC/DNS down
-[OK  ] Domain   LDAP (logon)                 dc01.corp.nordlicht.internal:389 reachable
+[OK  ] Domain   LDAP (logon)                 nw-dc01.corp.northwind.internal:389 reachable
 [OK  ] Domain   Time difference to DC        0.4 s
 [WARN] System   Free space C:                11.2 % (26.6 GB)
        -> Storage Sense, OneDrive Files On-Demand (ticket INC-1012)
