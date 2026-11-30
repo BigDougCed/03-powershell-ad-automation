@@ -2,6 +2,10 @@
 
 <p align="center"><a href="https://github.com/BigDougCed/03-powershell-ad-automation/actions/workflows/ci.yml"><img src="https://github.com/BigDougCed/03-powershell-ad-automation/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <img src="https://img.shields.io/badge/PowerShell-5391FE?style=flat-square&logo=powershell&logoColor=white" alt="PowerShell"> <img src="https://img.shields.io/badge/Active_Directory-0A4D8C?style=flat-square&logo=microsoft&logoColor=white" alt="Active Directory"> <img src="https://img.shields.io/badge/Pester-5391FE?style=flat-square" alt="Pester"></p>
 
+> [!IMPORTANT]
+> **Status: in progress.** The design and documentation are prepared, but this project is not built in my lab yet. I'm adding real results and screenshots as I complete each part (target: December 2026).
+> *DE: In Arbeit – Ergebnisse und Screenshots folgen.*
+
 > [!NOTE]
 > **Kurzfassung (DE):** PowerShell-Skripte für typische Service-Desk- und Admin-Aufgaben im Active Directory: der komplette Mitarbeiter-Lebenszyklus (**Eintritt, Abteilungswechsel, Austritt**) inkl. Prüfung der HR-Daten vor dem Anlegen, **Passwort-Reset/Entsperren**, eine **Client-Diagnose** für den 1st-Level-Support (Netzwerk, DNS, Zeitabweichung, Speicherplatz, GPO) als Bericht fürs Ticket, **Hardware-Inventar** per CIM, Bereinigung **veralteter Computerkonten**, eine **Berechtigungsprüfung** der Dateifreigaben (DSGVO) und ein **Service-Desk-Menü**, das alles bündelt. Mit Protokollierung, `-WhatIf`-Vorschau und 33 automatisierten Tests (Pester, GitHub Actions).
 
