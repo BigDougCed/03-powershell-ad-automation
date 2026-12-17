@@ -113,9 +113,10 @@ function Write-NLLog {
         [ValidateSet('INFO', 'WARN', 'ERROR', 'OK')][string]$Level = 'INFO',
         [string]$LogDirectory = (Join-Path (Split-Path $PSScriptRoot -Parent) 'logs')
     )
-    if (-not (Test-Path $LogDirectory)) { New-Item -Path $LogDirectory -ItemType Directory -Force | Out-Null }
+    # -WhatIf:$false: the audit log is written even during a -WhatIf preview
+    if (-not (Test-Path $LogDirectory)) { New-Item -Path $LogDirectory -ItemType Directory -Force -WhatIf:$false | Out-Null }
     $line = '{0:yyyy-MM-dd HH:mm:ss} [{1}] [{2}] {3}' -f (Get-Date), $Level, [Environment]::UserName, $Message
-    Add-Content -Path (Join-Path $LogDirectory ('{0:yyyy-MM-dd}.log' -f (Get-Date))) -Value $line -Encoding UTF8
+    Add-Content -Path (Join-Path $LogDirectory ('{0:yyyy-MM-dd}.log' -f (Get-Date))) -Value $line -Encoding UTF8 -WhatIf:$false
 
     $color = @{ INFO = 'Gray'; WARN = 'Yellow'; ERROR = 'Red'; OK = 'Green' }[$Level]
     Write-Host $line -ForegroundColor $color

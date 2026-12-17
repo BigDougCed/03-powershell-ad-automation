@@ -23,7 +23,9 @@
 param(
     [Parameter(Mandatory)][ValidateScript({ Test-Path $_ -PathType Leaf })][string]$CsvPath,
     [string]$TicketNumber = 'n/a',
-    [string]$OutputDirectory = (Join-Path (Split-Path $PSScriptRoot -Parent) 'output')
+    [string]$OutputDirectory = (Join-Path (Split-Path $PSScriptRoot -Parent) 'output'),
+    # Create a second account even if a person with the same first and last name already exists
+    [switch]$AllowDuplicateName
 )
 
 $ErrorActionPreference = 'Stop'
@@ -59,6 +61,13 @@ foreach ($row in $rows) {
         $ouPath = "OU=$($row.Department),OU=Users,$rootDN"
         if (-not (Get-ADOrganizationalUnit -Filter "DistinguishedName -eq '$ouPath'" -ErrorAction SilentlyContinue)) {
             throw "Department OU not found: $ouPath"
+        }
+
+        # Same person already in AD? (HR often sends a row twice, or the account was created by hand)
+        $existing = Get-ADUser -Filter "GivenName -eq '$($row.FirstName)' -and Surname -eq '$($row.LastName)'" -Properties Department -ErrorAction SilentlyContinue
+        if ($existing -and -not $AllowDuplicateName) {
+            Write-NLLog "SKIPPED $($row.FirstName) $($row.LastName): already exists as $(@($existing.SamAccountName) -join ', ') ($(@($existing.Department) -join ', ')). Check with HR; use -AllowDuplicateName for a different person with the same name" -Level WARN
+            continue
         }
 
         # Unique logon name: anna.schmidt, anna.schmidt2, anna.schmidt3 ...
