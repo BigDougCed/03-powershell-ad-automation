@@ -122,7 +122,7 @@ Sample input: [`data/new-hires.csv`](data/new-hires.csv) contains 10 fictional e
 - [ ] Offboarded user in `OU=Disabled` with description → `screenshots/offboarding.png`
 - [ ] HTML report in the browser → `screenshots/report.png`
 - [ ] Log file excerpt → `screenshots/log.png`
-- [ ] Onboarding stopped by validation with `new-hires-invalid.csv` → `screenshots/validation.png`
+- [x] Onboarding stopped by validation with `new-hires-invalid.csv`: department `Vertrieb` (the INC-1005 cause), empty first name, German date format; the one valid row (Mia Fischer) was **not** created either → [screenshot](screenshots/validation.png)
 - [ ] Mover: user in new OU, groups swapped → `screenshots/mover.png`
 - [ ] Client diagnostics HTML report (with a broken DNS setting) → `screenshots/diagnostics.png`
 - [ ] Inventory report → `screenshots/inventory.png`
