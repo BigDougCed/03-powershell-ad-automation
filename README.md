@@ -126,7 +126,7 @@ Sample input: [`data/new-hires.csv`](data/new-hires.csv) contains 10 fictional e
 - [x] Onboarding stopped by validation with `new-hires-invalid.csv`: department `Vertrieb` (the INC-1005 cause), empty first name, German date format; the one valid row (Mia Fischer) was **not** created either → [screenshot](screenshots/validation.png)
 - [x] Mover (REQ-1031): Sophie Krüger Warehouse → Sales: removed from `GG_Warehouse`, added to `GG_Sales`, moved to `OU=Sales`, title/manager/description updated → [screenshot](screenshots/mover.png)
 - [ ] Client diagnostics HTML report (with a broken DNS setting) → `screenshots/diagnostics.png`
-- [ ] Inventory report → `screenshots/inventory.png`
+- [x] Inventory via CIM/WinRM: first run NW-WS-001 *Online: No* (WinRM is off on Windows 11 clients by default); after `Enable-PSRemoting` both machines report model, serial, CPU, RAM, build and disk. BitLocker **CRIT** on the client (lab VM not encrypted, handled in project 05) → [screenshot](screenshots/inventory.png)
 - [x] Access review with two planted mistakes: Kwame added directly to `DL_FS_Sales_R` (**WARN**, bypasses AGDLP) and leaver René back in `GG_Warehouse` (**CRIT**). René shows up **twice**, because `GG_Warehouse` is nested in `GG_AllStaff`, which has Modify on Public: one wrong membership opened two shares → [report](screenshots/access-review.png). After removing both: 0 issues on every share → [console](screenshots/access-review-clean.png)
 - [ ] Toolkit menu → `screenshots/toolkit.png`
 
