@@ -108,7 +108,7 @@ Sample input: [`data/new-hires.csv`](data/new-hires.csv) contains 10 fictional e
 
 ## Design principles
 - **Safe by default:** every change supports `-WhatIf` / `-Confirm`; offboarding has `ConfirmImpact = High`
-- **Idempotent:** a duplicate name gets `anna.schmidt2` instead of an error
+- **Idempotent:** a person who already exists (same first and last name) is skipped with a warning; a *different* person with the same name gets `anna.schmidt2` with `-AllowDuplicateName`
 - **No secrets in code:** passwords are generated at runtime with a cryptographic RNG; the hand-over CSV is written to `output/`, which is git-ignored
 - **Audit trail:** every action is logged to `logs/yyyy-MM-dd.log` with timestamp, admin and ticket number
 - **Nothing is deleted:** leavers are disabled and moved; deletion is a separate, reviewed step
@@ -117,8 +117,8 @@ Sample input: [`data/new-hires.csv`](data/new-hires.csv) contains 10 fictional e
 - **Tested:** the shared module has 33 Pester unit tests; GitHub Actions parses every script, runs PSScriptAnalyzer and the tests on each push
 
 ## Lab evidence
-- [ ] Onboarding run with `-WhatIf` and for real → `screenshots/onboarding.png`
-- [ ] ADUC: new users in their department OUs → `screenshots/users-created.png`
+- [x] Onboarding preview with `-WhatIf` (3 users, Leyla skipped as already existing; no Fischer in AD before the run) → [screenshot](screenshots/onboarding.png)
+- [x] Real run (REQ-1006): René Lefèvre, Mia Fischer, Jonas Weber created with title, department and manager; René and Jonas in `GG_Warehouse` → [screenshot](screenshots/users-created.png)
 - [ ] Offboarded user in `OU=Disabled` with description → `screenshots/offboarding.png`
 - [ ] HTML report in the browser → `screenshots/report.png`
 - [ ] Log file excerpt → `screenshots/log.png`
