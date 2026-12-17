@@ -42,7 +42,8 @@ $findings = foreach ($u in $users) {
     $raw = $u.'msDS-UserPasswordExpiryTimeComputed'
     if ($raw -and $raw -gt 0 -and $raw -lt [datetime]::MaxValue.ToFileTime()) { $expiry = [datetime]::FromFileTime($raw) }
 
-    $base = @{ User = $u.SamAccountName; Name = $u.Name; Department = $u.Department; LastLogon = $u.LastLogonDate }
+    $base = @{ User = $u.SamAccountName; Name = $u.Name; Department = $u.Department
+              LastLogon = if ($u.LastLogonDate) { $u.LastLogonDate.ToString('yyyy-MM-dd HH:mm') } else { 'never' } }
 
     if ($u.DistinguishedName -like "*$disabledOU") {
         if ($u.whenChanged -lt $now.AddDays(-30)) {
