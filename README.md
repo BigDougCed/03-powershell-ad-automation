@@ -75,7 +75,7 @@ cd C:\Lab\03-powershell-ad-automation\scripts
 # Or directly:
 .\New-UserOnboarding.ps1 -CsvPath ..\data\new-hires.csv -TicketNumber REQ-1001 -WhatIf
 .\Invoke-UserMover.ps1 -SamAccountName sophie.krueger -NewDepartment Sales -NewManager anna.schmidt -TicketNumber REQ-1031 -WhatIf
-.\Invoke-UserOffboarding.ps1 -SamAccountName rene.lefevre -TicketNumber REQ-1002
+.\Invoke-UserOffboarding.ps1 -SamAccountName rene.lefevre -TicketNumber REQ-1014
 .\Reset-HelpdeskPassword.ps1 -SamAccountName juergen.mueller -TicketNumber INC-2001 -UnlockOnly
 .\Get-ComputerInventory.ps1 -Open
 .\Invoke-StaleComputerCleanup.ps1                 # report only
