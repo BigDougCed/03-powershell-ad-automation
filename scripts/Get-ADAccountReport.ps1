@@ -27,6 +27,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 Import-Module ActiveDirectory
+Import-Module (Join-Path (Split-Path $PSScriptRoot -Parent) 'src\NorthwindTools.psm1') -Force
 
 $domain = Get-ADDomain
 $searchBase = "OU=Northwind,$($domain.DistinguishedName)"
@@ -76,19 +77,31 @@ $csv  = Join-Path $OutputDirectory "ad-report-$stamp.csv"
 $html = Join-Path $OutputDirectory "ad-report-$stamp.html"
 $findings | Export-Csv $csv -NoTypeInformation -Encoding UTF8 -Delimiter ';'
 
-$summary = $findings | Group-Object Finding | Select-Object @{n = 'Finding'; e = { $_.Name } }, Count
-$css = @'
-<style>
- body { font-family: Segoe UI, Arial, sans-serif; margin: 24px; color: #222; }
- h1 { color: #0b4f8a; } table { border-collapse: collapse; margin-bottom: 24px; }
- th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; font-size: 13px; }
- th { background: #0b4f8a; color: #fff; } tr:nth-child(even) { background: #f3f6fa; }
-</style>
-'@
-$body  = "<h1>Northwind AD account report</h1><p>Generated $($now.ToString('yyyy-MM-dd HH:mm')) on $env:COMPUTERNAME - $($users.Count) accounts checked.</p>"
-$body += '<h2>Summary</h2>' + ($summary | ConvertTo-Html -Fragment)
-$body += '<h2>Findings</h2>' + ($findings | ConvertTo-Html -Fragment)
-ConvertTo-Html -Head $css -Body $body -Title 'AD account report' | Set-Content $html -Encoding UTF8
+$summary = @($findings | Group-Object Finding | Select-Object @{n = 'Finding'; e = { $_.Name } }, Count)
+
+# All accounts, so the report is useful even when there are no findings (found in the lab: a new domain
+# has nothing to report, and an empty page looked like an error)
+$overview = $users | Sort-Object Department, Name | ForEach-Object {
+    $raw = $_.'msDS-UserPasswordExpiryTimeComputed'
+    $exp = if ($raw -and $raw -gt 0 -and $raw -lt [datetime]::MaxValue.ToFileTime()) { [datetime]::FromFileTime($raw).ToString('yyyy-MM-dd') }
+           elseif ($raw -eq 0) { 'must change at next logon' } else { 'never' }
+    [pscustomobject]@{
+        User           = $_.SamAccountName
+        Name           = $_.Name
+        Department     = $_.Department
+        Status         = if ($_.DistinguishedName -like "*$disabledOU") { 'WARN' } elseif ($_.LockedOut) { 'CRIT' } elseif ($_.Enabled) { 'OK' } else { 'WARN' }
+        Note           = if ($_.DistinguishedName -like "*$disabledOU") { 'Leaver (OU=Disabled)' } elseif ($_.LockedOut) { 'Locked out' } elseif (-not $_.Enabled) { 'Disabled' } else { '' }
+        LastLogon      = if ($_.LastLogonDate) { $_.LastLogonDate.ToString('yyyy-MM-dd HH:mm') } else { 'never' }
+        PasswordExpiry = $exp
+    }
+}
+
+$subtitle = 'Generated {0:yyyy-MM-dd HH:mm} on {1} - {2} accounts checked - inactive > {3} days, password expiring within {4} days' -f $now, $env:COMPUTERNAME, @($users).Count, $InactiveDays, $ExpiryWarningDays
+ConvertTo-NLHtmlReport -Title 'Northwind AD account report' -Subtitle $subtitle -Sections ([ordered]@{
+    'Summary'              = $summary
+    'Findings'             = $findings
+    'All accounts checked' = $overview
+}) | Set-Content $html -Encoding UTF8
 
 Write-Host "Report: $html ($($findings.Count) findings)" -ForegroundColor Green
 $summary | Format-Table -AutoSize
