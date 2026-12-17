@@ -37,7 +37,9 @@ process {
             if (-not $PSCmdlet.ShouldProcess("$sam ($($user.Name))", 'Offboard user')) { continue }
 
             # 1. Backup group memberships
-            $groups = $user.MemberOf | ForEach-Object { Get-ADGroup $_ }
+            # @() keeps it an array: with ONE group, PowerShell would return a single ADGroup object,
+            # and ADGroup.Count is empty (found in the lab: 'removed from  group(s)')
+            $groups = @($user.MemberOf | ForEach-Object { Get-ADGroup $_ })
             $backup = Join-Path $OutputDirectory ("offboarding-$sam-{0:yyyyMMdd}.csv" -f (Get-Date))
             $groups | Select-Object Name, GroupScope, DistinguishedName | Export-Csv $backup -NoTypeInformation -Encoding UTF8
             Write-NLLog "$sam : group backup ($($groups.Count) groups) -> $backup"
