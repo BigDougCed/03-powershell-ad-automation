@@ -122,7 +122,7 @@ Sample input: [`data/new-hires.csv`](data/new-hires.csv) contains 10 fictional e
 - [x] Offboarding (REQ-1014): René Lefèvre disabled, password scrambled, removed from `GG_Warehouse`, moved to `OU=Disabled`, ticket in the description → [screenshot](screenshots/offboarding.png). The run exposed a counting bug (*"removed from  group(s)"* with one group), fixed in the script
 - [x] Help desk unlock: Jürgen (locked, BadLogonCount 5) shown with status and unlocked for INC-1001; René (leaver, disabled) **refused** with a warning → [screenshot](screenshots/helpdesk-reset.png)
 - [ ] HTML report in the browser → `screenshots/report.png`
-- [ ] Log file excerpt → `screenshots/log.png`
+- [x] Audit log of the day: onboarding REQ-1006, mover REQ-1031, offboarding REQ-1014, unlock INC-1001, refused unlock INC-1015, each with time, admin and ticket → [screenshot](screenshots/log.png)
 - [x] Onboarding stopped by validation with `new-hires-invalid.csv`: department `Vertrieb` (the INC-1005 cause), empty first name, German date format; the one valid row (Mia Fischer) was **not** created either → [screenshot](screenshots/validation.png)
 - [x] Mover (REQ-1031): Sophie Krüger Warehouse → Sales: removed from `GG_Warehouse`, added to `GG_Sales`, moved to `OU=Sales`, title/manager/description updated → [screenshot](screenshots/mover.png)
 - [ ] Client diagnostics HTML report (with a broken DNS setting) → `screenshots/diagnostics.png`
