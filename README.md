@@ -123,7 +123,7 @@ Sample input: [`data/new-hires.csv`](data/new-hires.csv) contains 10 fictional e
 - [ ] HTML report in the browser → `screenshots/report.png`
 - [ ] Log file excerpt → `screenshots/log.png`
 - [x] Onboarding stopped by validation with `new-hires-invalid.csv`: department `Vertrieb` (the INC-1005 cause), empty first name, German date format; the one valid row (Mia Fischer) was **not** created either → [screenshot](screenshots/validation.png)
-- [ ] Mover: user in new OU, groups swapped → `screenshots/mover.png`
+- [x] Mover (REQ-1031): Sophie Krüger Warehouse → Sales: removed from `GG_Warehouse`, added to `GG_Sales`, moved to `OU=Sales`, title/manager/description updated → [screenshot](screenshots/mover.png)
 - [ ] Client diagnostics HTML report (with a broken DNS setting) → `screenshots/diagnostics.png`
 - [ ] Inventory report → `screenshots/inventory.png`
 - [ ] Access review report → `screenshots/access-review.png`
