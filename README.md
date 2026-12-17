@@ -3,8 +3,8 @@
 <p align="center"><a href="https://github.com/BigDougCed/03-powershell-ad-automation/actions/workflows/ci.yml"><img src="https://github.com/BigDougCed/03-powershell-ad-automation/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <img src="https://img.shields.io/badge/PowerShell-5391FE?style=flat-square&logo=powershell&logoColor=white" alt="PowerShell"> <img src="https://img.shields.io/badge/Active_Directory-0A4D8C?style=flat-square&logo=microsoft&logoColor=white" alt="Active Directory"> <img src="https://img.shields.io/badge/Pester-5391FE?style=flat-square" alt="Pester"></p>
 
 > [!IMPORTANT]
-> **Status: in progress.** The design and documentation are prepared, but this project is not built in my lab yet. I'm adding real results and screenshots as I complete each part (target: December 2026).
-> *DE: In Arbeit – Ergebnisse und Screenshots folgen.*
+> **Status: tested in my lab (17 Dec 2026).** All scripts except the stale-computer cleanup were run against the Northwind domain; every box under [Lab evidence](#lab-evidence) has a screenshot. The lab runs found and fixed three real issues (group count with a single group, an empty report page, duplicate people in HR lists).
+> *DE: Im Lab getestet – Ergebnisse und Screenshots siehe „Lab evidence“.*
 
 > [!NOTE]
 > **Kurzfassung (DE):** PowerShell-Skripte für typische Service-Desk- und Admin-Aufgaben im Active Directory: der komplette Mitarbeiter-Lebenszyklus (**Eintritt, Abteilungswechsel, Austritt**) inkl. Prüfung der HR-Daten vor dem Anlegen, **Passwort-Reset/Entsperren**, eine **Client-Diagnose** für den 1st-Level-Support (Netzwerk, DNS, Zeitabweichung, Speicherplatz, GPO) als Bericht fürs Ticket, **Hardware-Inventar** per CIM, Bereinigung **veralteter Computerkonten**, eine **Berechtigungsprüfung** der Dateifreigaben (DSGVO) und ein **Service-Desk-Menü**, das alles bündelt. Mit Protokollierung, `-WhatIf`-Vorschau und 33 automatisierten Tests (Pester, GitHub Actions).
@@ -128,7 +128,7 @@ Sample input: [`data/new-hires.csv`](data/new-hires.csv) contains 10 fictional e
 - [x] Client diagnostics on NW-WS-001 as in ticket INC-1004 (DNS set to 8.8.8.8): 4 CRIT (DNS servers, DC lookup, LDAP, SMB) with hints → [report](screenshots/diagnostics.png) · [console](screenshots/diagnostics-broken.png); after resetting DNS everything is green except *Mapped drives* (the Administrator has none, correct) → [console](screenshots/diagnostics-fixed.png)
 - [x] Inventory via CIM/WinRM: first run NW-WS-001 *Online: No* (WinRM is off on Windows 11 clients by default); after `Enable-PSRemoting` both machines report model, serial, CPU, RAM, build and disk. BitLocker **CRIT** on the client (lab VM not encrypted, handled in project 05) → [screenshot](screenshots/inventory.png)
 - [x] Access review with two planted mistakes: Kwame added directly to `DL_FS_Sales_R` (**WARN**, bypasses AGDLP) and leaver René back in `GG_Warehouse` (**CRIT**). René shows up **twice**, because `GG_Warehouse` is nested in `GG_AllStaff`, which has Modify on Public: one wrong membership opened two shares → [report](screenshots/access-review.png). After removing both: 0 issues on every share → [console](screenshots/access-review-clean.png)
-- [ ] Toolkit menu → `screenshots/toolkit.png`
+- [x] Service desk menu → [screenshot](screenshots/toolkit.png); mover for Mia Fischer through the menu: `-WhatIf` preview, answered *N* → *Cancelled*, nothing changed → [screenshot](screenshots/toolkit-preview.png)
 
 ## Ideas for next steps
 - Read new hires directly from a SharePoint list / HR system export
